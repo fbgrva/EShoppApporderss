@@ -1,0 +1,56 @@
+﻿@model List<Order>
+
+<h2 class="mb-3">Show Orders</h2>
+
+
+
+<table class="table table-striped table-hover table-bordered align-middle">
+    <thead class="table-dark text-center">
+        <tr>
+            <th style="width: 70px;">Id</th>
+            <th>Date</th>
+            <th>TotalPrice</th>
+            <th>Products</th>
+            <th style="width: 90px;">Delete</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var order in Model)
+        {
+            <tr>
+                <td class="text-center">@order.Id</td>
+                <td>@order.OrderDate</td>
+                <td>@order.TotalPrice</td>
+
+                <td>
+                    @if (order.Products != null && order.Products.Any())
+                    {
+                        <ul class="mb-0">
+                            @foreach (var p in order.Products)
+                            {
+                                <li>@p.Name (@p.Price)</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <span class="text-muted">No products</span>
+                    }
+                </td>
+
+                <td class="text-center">
+                    <form asp-controller="Order"
+                          asp-action="Delete"
+                          asp-route-id="@order.Id"
+                          method="post"
+                          style="display:inline;"
+                          onsubmit="return confirm('Bu order-i silmək istəyirsiniz?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-danger">🗑️</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

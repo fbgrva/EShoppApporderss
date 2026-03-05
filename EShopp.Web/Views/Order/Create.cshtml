@@ -1,0 +1,49 @@
+﻿@using EShopp.Domain.Entities
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Create Order";
+    var products = ViewBag.Products as IEnumerable<Product> ?? Enumerable.Empty<Product>();
+}
+
+<h2 class="mb-3">Create Order</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (!products.Any())
+{
+    <div class="alert alert-warning">
+        Heç bir product tapılmadı. Əvvəl product əlavə edin.
+    </div>
+}
+else
+{
+    <form asp-controller="Order" asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label class="form-label"></label>
+
+            <select name="productIds" class="form-control" multiple size="10">
+                @foreach (var p in products)
+                {
+                    <option value="@p.Id">
+                        @p.Name | Price: @p.Price | Stock: @p.Quantity
+                    </option>
+                }
+            </select>
+
+            <small class="text-muted">
+                Qeyd: Əgər məhsul stokda yoxdursa, sifariş zamanı xəbərdarlıq ediləcək.
+            </small>
+        </div>
+
+        <button type="submit" class="btn btn-success">Create Order</button>
+        <a asp-controller="Order" asp-action="Index" class="btn btn-secondary ms-2">Back</a>
+    </form>
+}
